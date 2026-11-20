@@ -82,12 +82,12 @@ const Hero = () => {
           <div className="hero-stats">
             <div
               className="stat-item"
-              data-count="950"
+              data-count="1.02"
               ref={(el) => (statRefs.current[0] = el)}
             >
               <span className="stat-number">0</span>
-              <span className="stat-unit">MUs</span>
-              <span className="stat-label">Power Traded Till Date</span>
+              <span className="stat-unit">BUs</span>
+              <span className="stat-label">Power Traded in FY 2026-27 Till Oct</span>
             </div>
             <div
               className="stat-item"
@@ -100,12 +100,12 @@ const Hero = () => {
             </div>
             <div
               className="stat-item"
-              data-count="200"
+              data-count="450"
               ref={(el) => (statRefs.current[2] = el)}
             >
               <span className="stat-number">0</span>
               <span className="stat-unit">MUs</span>
-              <span className="stat-label">Green Energy Traded FY24-25</span>
+              <span className="stat-label">Green Energy Traded FY26-27 till Oct</span>
             </div>
           </div>
 
