@@ -87,7 +87,7 @@ const Hero = () => {
             >
               <span className="stat-number">0</span>
               <span className="stat-unit">BUs</span>
-              <span className="stat-label">Power Traded in FY 2026-27 Till Oct</span>
+              <span className="stat-label">Power Traded in FY 26-27 Till Oct</span>
             </div>
             <div
               className="stat-item"
