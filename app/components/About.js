@@ -6,7 +6,7 @@ const About = () => {
         <section id="about" className="about-section">
         <div className="container">
                 <div className="section-header">
-                    <h2 className="section-title">About EPSPL</h2>
+                    <h2 className="section-title">About EMPS</h2>
                     <p className="section-subtitle">Redefining energy markets through technology-enabled power trading solutions</p>
             </div>
             <div className="about-grid">
