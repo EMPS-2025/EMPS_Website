@@ -1,7 +1,7 @@
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
 // Fallback email if environment variables are missing
+const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]));
 const fallbackRecipients = ["marketing@energyminds.in"];
 
 const getRecipientEmails = () => {
@@ -22,6 +22,7 @@ const getRecipientEmails = () => {
 export async function POST(request) {
   try {
     const body = await request.json();
+    if (!body || typeof body !== "object" || Array.isArray(body)) return Response.json({error:"Invalid enquiry."},{status:400});
     const { name, email, phone, company, organization, service, message, type } = body;
 
     // --- DYNAMIC VALIDATION BASED ON TYPE ---
@@ -38,7 +39,7 @@ export async function POST(request) {
       missingFields = required.filter((field) => !body?.[field]);
     }
 
-    if (missingFields.length > 0) {
+    if (missingFields.length > 0 || !/^\S+@\S+\.\S+$/.test(String(email || "")) || [name,email,company,organization,service,message].some(value => value != null && (typeof value !== "string" || value.length > 3000))) {
       return new Response(
         JSON.stringify({
           error: `Missing required fields: ${missingFields.join(", ")}`,
@@ -66,7 +67,7 @@ export async function POST(request) {
 
     if (isCompliance) {
       // A. Content for Statutory Access
-      subject = `[Compliance Access] ${name} viewed Statutory Docs`;
+      subject = `[Compliance Access] ${escapeHtml(name)} viewed Statutory Docs`;
       htmlContent = `
         <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #334155;">
           <div style="background: #ecfeff; padding: 20px; border-bottom: 2px solid #06b6d4;">
@@ -74,11 +75,11 @@ export async function POST(request) {
             <p style="margin: 5px 0 0; font-size: 14px; color: #155e75;">A user has successfully verified their details to access compliance documents.</p>
           </div>
           <div style="padding: 20px;">
-            <p><strong>Name:</strong> ${name}</p>
-            <p><strong>Email:</strong> <a href="mailto:${email}" style="color: #06b6d4;">${email}</a></p>
-            <p><strong>Organization:</strong> ${organization || company || "N/A"}</p>
+            <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+            <p><strong>Email:</strong> <a href="mailto:${escapeHtml(email)}" style="color: #06b6d4;">${escapeHtml(email)}</a></p>
+            <p><strong>Organization:</strong> ${escapeHtml(organization || company || "N/A")}</p>
             <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
-            <p><strong>System Message:</strong><br>${message || "Access granted to Statutory Requirements page."}</p>
+            <p><strong>System Message:</strong><br>${escapeHtml(message || "Access granted to Statutory Requirements page.")}</p>
           </div>
           <div style="background: #f8fafc; padding: 15px; font-size: 12px; color: #64748b; text-align: center;">
             Sent automatically from Energy Minds Website (Statutory Gate)
@@ -87,15 +88,15 @@ export async function POST(request) {
       `;
     } else {
       // B. Content for Standard Contact Form
-      subject = `New Enquiry from ${name}`;
+      subject = `New Enquiry from ${escapeHtml(name)}`;
       htmlContent = `
         <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #222">
           <h2 style="color: #1e3a8a;">New Contact Form Submission</h2>
-          <p><b>Name:</b> ${name}</p>
-          <p><b>Email:</b> ${email}</p>
-          <p><b>Company:</b> ${company}</p>
-          <p><b>Service Interest:</b> ${service}</p>
-          <p><b>Message:</b><br>${(message || "").replace(/\n/g, "<br>")}</p>
+          <p><b>Name:</b> ${escapeHtml(name)}</p>
+          <p><b>Email:</b> ${escapeHtml(email)}</p>
+          <p><b>Company:</b> ${escapeHtml(company)}</p>
+          <p><b>Service Interest:</b> ${escapeHtml(service)}</p>
+          <p><b>Message:</b><br>${escapeHtml(message || "").replace(/\n/g, "<br>")}</p>
           <hr>
           <p style="font-size: 0.9em; color: #555;">
             Sent automatically from <b>Energy Minds Website</b>
@@ -105,6 +106,7 @@ export async function POST(request) {
     }
 
     // --- SEND EMAIL VIA RESEND ---
+    const resend = new Resend(process.env.RESEND_API_KEY);
     const { data, error } = await resend.emails.send({
       from: process.env.FROM_EMAIL,
       to: recipients,
@@ -125,8 +127,7 @@ export async function POST(request) {
       JSON.stringify({
         message: "Message sent successfully",
         id: data?.id,
-        to: recipients,
-      }),
+        }),
       { status: 200 }
     );
   } catch (error) {
